@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CakeFactory – Menu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --bg-main: #fdeff4;
+            --bg-section: #fff7f9;
+            --bg-card: #ffffff;
+            --accent: #f9a8c6;
+            --accent-dark: #f284b5;
+            --text-main: #2a1727;
+            --text-muted: #9b7c90;
+            --badge-bg: #fde1ea;
+            --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.08);
+            --radius-large: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-logo {
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .navbar-menu a {
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        .navbar-menu a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.2s;
+        }
+
+        .navbar-menu a:hover::after {
+            width: 100%;
+        }
+
+        .navbar-menu a.active::after {
+            width: 100%;
+        }
+
+        .navbar-cart {
+            font-size: 0.9rem;
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+        }
+        .navbar-bell {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-right: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .navbar-bell-count {
+            min-width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #f97373;
+            color: #fff;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+
+
+        /* PAGE LAYOUT */
+
+        .page-wrapper {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 8px 24px 40px;
+        }
+
+        .page-header {
+            background: #fff;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-soft);
+            padding: 22px 24px;
+            margin-bottom: 20px;
+        }
+
+        .page-header-title {
+            font-family: "Playfair Display", serif;
+            font-size: 1.8rem;
+            margin: 0 0 4px;
+        }
+
+        .page-header-sub {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .section {
+            background: #fff;
+            border-radius: var(--radius-large);
+            padding: 22px 24px 28px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+        }
+
+        .section-title span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* PRODUCTS GRID */
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 12px 12px 14px;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-image {
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ffe1ec, #f8d4e4);
+            aspect-ratio: 4 / 3;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .product-name {
+            font-size: 0.98rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .product-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            gap: 8px;
+        }
+
+        .product-price {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .product-badge {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+        }
+
+        .product-bottom button.product-add-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(249, 168, 198, 0.7);
+            white-space: nowrap;
+        }
+
+        .product-bottom button.product-add-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        /* FILTER PILLS */
+
+        .pill-filter {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .pill-filter button {
+            border-radius: 999px;
+            border: 0;
+            padding: 4px 11px;
+            background: #fff4f8;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .pill-filter button.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .footer-mini {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 26px;
+        }
+
+        @media (max-width: 900px) {
+            .products-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+                padding-inline: 16px;
+            }
+
+            .navbar-menu {
+                flex-wrap: wrap;
+            }
+
+            .page-wrapper {
+                padding-inline: 16px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-logo">CAKEFACTORY</div>
+    <div class="navbar-menu">
+        <a href="/">Home</a>
+        <a href="/menu.html" class="active">Menu</a>
+        <a href="/cakes.html">Cakes</a>
+        <a href="/desserts.html">Pastries</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/auth.html">Account</a>
+        <a href="/custom-cake.html">Custom cake</a>
+    </div>
+    <div class="navbar-cart">
+        <!-- Колокольчик уведомлений -->
+        <span id="notifBell" class="navbar-bell" onclick="window.location.href='/account.html'" style="display:none;">
+        🔔 <span id="notifCount" class="navbar-bell-count">0</span>
+    </span>
+
+        <a href="/cart.html">Cart (<span id="cartCount">0</span>)</a>
+        &nbsp;·&nbsp;
+        Admin · <a href="/admin.html">open</a>
+    </div>
+
+</nav>
+
+<div class="page-wrapper">
+    <header class="page-header">
+        <h1 class="page-header-title">Menu</h1>
+        <p class="page-header-sub">
+            Вся продукция из каталога.
+        </p>
+    </header>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Handcrafted sweets</h2>
+            <span id="menuCountLabel">0 items</span>
+        </div>
+
+        <div class="pill-filter">
+            <button class="active" data-filter="" onclick="setCategoryFilter(this, '')">All</button>
+            <button data-filter="CAKE" onclick="setCategoryFilter(this, 'CAKE')">Cakes</button>
+            <button data-filter="DESSERT" onclick="setCategoryFilter(this, 'DESSERT')">Desserts</button>
+        </div>
+
+        <div id="menuGrid" class="products-grid"></div>
+    </section>
+
+    <section id="specials" class="section">
+        <div class="section-title">
+            <h2>Seasonal specials</h2>
+            <span>Simple static content</span>
+        </div>
+        <p style="font-size:0.9rem;color:var(--text-muted);">
+            Здесь  оставить  блок с сезонными предложениями
+        </p>
+    </section>
+
+    <div class="footer-mini">
+        © <span id="year"></span> CakeFactory · Menu page
+    </div>
+</div>
+
+<!-- общий JS для корзины -->
+<script src="/js/cart.js"></script>
+<script src="/js/notifications.js"></script>
+
+
+<script>
+    const menuGrid = document.getElementById('menuGrid');
+    const menuCountLabel = document.getElementById('menuCountLabel');
+    const yearSpan = document.getElementById('year');
+    yearSpan.textContent = new Date().getFullYear();
+
+    let allProducts = [];
+    let currentFilter = '';
+
+    async function loadProducts() {
+        try {
+            const res = await fetch('/api/products');
+            if (!res.ok) throw new Error('API error: ' + res.status);
+            const data = await res.json();
+            allProducts = Array.isArray(data) ? data : [];
+            renderProducts();
+        } catch (e) {
+            console.error(e);
+            allProducts = [];
+            menuGrid.innerHTML = '<p style="color:#9b7c90;font-size:0.9rem;">Не удалось загрузить данные из /api/products.</p>';
+            menuCountLabel.textContent = '0 items';
+        }
+    }
+
+    function renderProducts() {
+        const filtered = currentFilter
+            ? allProducts.filter(p => (p.category || '').toUpperCase() === currentFilter)
+            : allProducts;
+
+        menuGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+            menuGrid.innerHTML = '<p style="color:#9b7c90;font-size:0.9rem;">Пока нет товаров в этой категории.</p>';
+            menuCountLabel.textContent = '0 items';
+            return;
+        }
+
+        filtered.forEach(p => {
+            const hasImage = p.imageUrl && p.imageUrl.trim().length > 0;
+
+            const card = document.createElement('article');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <div class="product-image">
+                    ${hasImage ? `<img src="${p.imageUrl}" alt="${p.name}">` : ''}
+                </div>
+                <div class="product-name">${p.name}</div>
+                <div class="product-desc">${p.description || ''}</div>
+                <div class="product-bottom">
+                    <div class="product-price">${p.basePrice ?? ''} MDL</div>
+                    <button class="product-add-btn" data-product-id="${p.id}">
+                        В корзину
+                    </button>
+                </div>
+            `;
+            menuGrid.appendChild(card);
+        });
+
+        menuCountLabel.textContent = `${filtered.length} items`;
+    }
+
+    function setCategoryFilter(btn, value) {
+        document.querySelectorAll('.pill-filter button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = value;
+        renderProducts();
+    }
+
+    // делегирование событий для кнопок "В корзину"
+    menuGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.product-add-btn');
+        if (!btn) return;
+
+        const id = Number(btn.dataset.productId);
+        const product = allProducts.find(p => p.id === id);
+        if (!product) return;
+
+        window.cartApi.addToCart(product);
+
+        btn.textContent = 'В корзине ✓';
+        setTimeout(() => {
+            btn.textContent = 'В корзину';
+        }, 800);
+    });
+
+    loadProducts();
+</script>
+
+</body>
+</html>

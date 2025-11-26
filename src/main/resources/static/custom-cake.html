@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CakeFactory · Персональный торт</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --bg: #ffeef5;
+            --card: #ffffff;
+            --accent: #ff8abb;
+            --accent-dark: #f66fa9;
+            --text-main: #402635;
+            --text-muted: #9b7c90;
+            --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.06);
+            --radius-lg: 24px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+            "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(18px);
+            background: rgba(255, 239, 246, 0.92);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .nav {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            font-size: 0.9rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .nav-links a {
+            opacity: 0.75;
+        }
+        .nav-links a:hover {
+            opacity: 1;
+        }
+        .nav-links a.active {
+            opacity: 1;
+            position: relative;
+        }
+        .nav-links a.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 100%;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff8abb, #f77ab3);
+        }
+
+        .nav-admin {
+            font-size: 0.8rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            border: none;
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 1180px;
+            margin: 32px auto 40px;
+            padding: 0 24px 40px;
+        }
+
+        .page-title { margin-bottom: 18px; }
+
+        .page-title h1 {
+            font-family: "Playfair Display", serif;
+            font-size: 2rem;
+            margin: 0 0 4px;
+        }
+
+        .page-title p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
+            gap: 22px;
+            margin-top: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            padding: 20px 22px 22px;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin: 0 0 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 16px;
+        }
+
+        .form-row-full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="datetime-local"],
+        select,
+        textarea {
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        textarea { min-height: 70px; resize: vertical; }
+
+        .inline-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .chip.selected {
+            border-color: transparent;
+            background: linear-gradient(135deg, #ff8abb, #f77ab3);
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(249, 168, 198, 0.6);
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ff8abb, #f77ab3);
+            color: #fff;
+            box-shadow: 0 12px 28px rgba(249, 168, 198, 0.7);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .note {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .status {
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .status.ok { color: #1b8c4b; }
+        .status.err { color: #c2405a; }
+
+        /* flavour gallery */
+
+        .flavour-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .flavour-card {
+            border-radius: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 6px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .flavour-card.selected {
+            border-color: transparent;
+            box-shadow: 0 14px 28px rgba(249, 168, 198, 0.55);
+            background: linear-gradient(135deg, #ffe5f0, #ffeef8);
+        }
+
+        .flavour-thumb {
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #ffe1ec, #f8d4e4);
+        }
+
+        .flavour-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .flavour-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .flavour-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* preview */
+
+        .preview-header {
+            margin-bottom: 10px;
+        }
+
+        .preview-header h2 {
+            margin: 0 0 6px;
+        }
+
+        .preview-header p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .preview-main {
+            background: linear-gradient(140deg, #ffd6ea, #ffeef7);
+            border-radius: 26px;
+            padding: 18px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .cake-visual {
+            width: 220px;
+            height: 170px;
+            border-radius: 40px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+            overflow: hidden;
+            background: #f8d4e4;
+            position: relative;
+        }
+
+        .cake-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cake-visual.shape-cube {
+            border-radius: 30px;
+        }
+        .cake-visual.shape-heart {
+            clip-path: polygon(
+                    50% 0%,
+                    65% 8%,
+                    80% 0,
+                    100% 25%,
+                    100% 50%,
+                    82% 75%,
+                    50% 100%,
+                    18% 75%,
+                    0 50%,
+                    0 25%,
+                    20% 0,
+                    35% 8%
+            );
+            background: #f8d4e4;
+        }
+
+        .preview-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .preview-meta {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .preview-meta span.label {
+            display: block;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.7rem;
+        }
+
+        .price-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: #fff5fb;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .price-main {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .summary-list {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .summary-list li { margin-bottom: 4px; }
+
+        .decor-preview {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .decor-preview img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.16);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav">
+        <div class="nav-logo">
+            CAKEFACTORY
+        </div>
+        <nav class="nav-links">
+            <a href="/index.html">Home</a>
+            <a href="/menu.html">Menu</a>
+            <a href="/cakes.html">Cakes</a>
+            <a href="/desserts.html">Pastries</a>
+            <a href="/contact.html">Contact</a>
+            <a href="/account.html">Account</a>
+            <a href="/custom-cake.html" class="active">Custom cake</a>
+        </nav>
+        <button class="nav-admin" onclick="window.location.href='/admin.html'">
+            Admin · open
+        </button>
+    </div>
+</header>
+
+<main>
+    <div class="page-title">
+        <h1>Создать персональный торт</h1>
+        <p>
+            Выберите форму, вкус и декор. Создай торт своей мечты!
+        </p>
+    </div>
+
+    <div class="layout">
+        <!-- левая колонка: форма -->
+        <section class="card">
+            <h2>Параметры торта</h2>
+            <form id="customCakeForm">
+                <div class="form-grid">
+                    <div>
+                        <label>Форма</label>
+                        <div class="inline-options" data-name="shape">
+                            <button type="button" class="chip selected" data-value="Круглый">Круглый</button>
+                            <button type="button" class="chip" data-value="Куб">Куб</button>
+                            <button type="button" class="chip" data-value="Сердце">Сердце</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="size">Диаметр, см</label>
+                        <select id="size" name="size">
+                            <option value="16">16 см (8–10 порций)</option>
+                            <option value="18" selected>18 см (10–12 порций)</option>
+                            <option value="20">20 см (14–16 порций)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="layers">Количество ярусов</label>
+                        <select id="layers" name="layers">
+                            <option value="1" selected>1 ярус</option>
+                            <option value="2">2 яруса</option>
+                            <option value="3">3 яруса</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="servings">Кол-во порций</label>
+                        <input type="number" id="servings" name="servings" min="8" max="40" value="12">
+                    </div>
+
+                    <div class="form-row-full">
+                        <label for="weight">Вес торта, кг</label>
+                        <input type="number"
+                               id="weight"
+                               name="weight"
+                               min="1"
+                               max="10"
+                               step="0.5"
+                               value="2">
+                        <div class="note">
+                            Для расчёта цены. Например: 2.0 кг ≈ 12–14 порций.
+                        </div>
+                    </div>
+
+                    <!-- блок выбора вкуса с мини-картинками -->
+                    <div class="form-row-full">
+                        <label>Вкус торта</label>
+                        <div id="flavourGallery" class="flavour-grid"></div>
+                        <input type="hidden" id="flavour" name="flavour">
+                    </div>
+
+                    <div class="form-row-full">
+                        <label>Декор</label>
+                        <div class="inline-options" data-name="decor">
+                            <button type="button" class="chip selected" data-value="Минималистичный">Минималистичный</button>
+                            <button type="button" class="chip" data-value="Ягоды">Ягоды</button>
+                            <button type="button" class="chip" data-value="Цветы">Цветы</button>
+                            <button type="button" class="chip" data-value="Детский">Детский</button>
+                        </div>
+                    </div>
+
+                    <div class="form-row-full">
+                        <label for="inscription">Надпись на торте (по желанию)</label>
+                        <input type="text" id="inscription" name="inscription"
+                               placeholder="Например: С днём рождения, Лера!">
+                    </div>
+
+                    <div>
+                        <label for="pickup">Дата и время получения</label>
+                        <input type="datetime-local" id="pickup" name="pickup">
+                    </div>
+
+                    <div>
+                        <label for="sweetness">Сладость</label>
+                        <select id="sweetness" name="sweetness">
+                            <option value="умеренная" selected>Умеренная</option>
+                            <option value="менее сладкий">Менее сладкий</option>
+                            <option value="по-сладче">По-сладче</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row-full">
+                        <label for="comment">Дополнительные пожелания</label>
+                        <textarea id="comment" name="comment"
+                                  placeholder="Аллергии, ограничения, ссылки на референсы и другие детали."></textarea>
+                    </div>
+
+                    <div class="form-row-full">
+                        <label for="decorFile">Загрузить желаемый декор (референс)</label>
+                        <input type="file" id="decorFile" accept="image/*">
+                        <div id="decorPreview" class="decor-preview"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 18px; display:flex; justify-content: space-between; align-items: center; gap:12px; flex-wrap:wrap;">
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        Отправить запрос на торт
+                    </button>
+                    <div class="note">
+                        Заказ создаётся только для авторизованного пользователя.
+                        Если вы не вошли, будет предложено перейти на страницу входа.
+                    </div>
+                </div>
+
+                <div class="status" id="statusMessage"></div>
+            </form>
+        </section>
+
+        <!-- правая колонка: визуальный предпросмотр -->
+        <aside class="card">
+            <div class="preview-header">
+                <h2>Предпросмотр торта</h2>
+            </div>
+
+            <div class="preview-main">
+                <div id="cakeVisual" class="cake-visual">
+                    <div class="preview-badge" id="previewBadge">Круглый · CUSTOM</div>
+                    <img id="previewImage" src="" alt="Preview">
+                </div>
+
+                <div class="preview-meta">
+                    <div>
+                        <span class="label">Форма</span>
+                        <div id="previewShapeLabel">Круглый</div>
+                    </div>
+                    <div>
+                        <span class="label">Размер</span>
+                        <div id="previewSizeLabel">18 см · 1 ярус · ~2 кг</div>
+                    </div>
+                    <div>
+                        <span class="label">Вкус</span>
+                        <div id="previewFlavourLabel">—</div>
+                    </div>
+                    <div>
+                        <span class="label">Декор</span>
+                        <div id="previewDecorLabel">Минималистичный</div>
+                    </div>
+                </div>
+
+                <div class="price-box">
+                    <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted);">
+                        Примерная цена
+                    </div>
+                    <div class="price-main" id="priceMain">— MDL</div>
+                    <div class="note">
+                        Финальная стоимость уточняется после подтверждения заказа.
+                    </div>
+                </div>
+
+                <ul class="summary-list" id="summaryList">
+                    <li>Форма: круглый</li>
+                    <li>18 см · 1 ярус · 12 порций · ~2 кг</li>
+                    <li>Вкус: —</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<script src="/js/cart.js"></script>
+<script src="/js/notifications.js"></script>
+
+
+<script>
+    const STORAGE_KEY = 'currentCustomer';
+
+    // вкусы, завязанные на уже существующие торты (картинки из /images/products)
+    const FLAVOURS = [
+        {
+            id: 'pink-berry',
+            name: 'Pink Berry Mousse',
+            label: 'Шоколадный бисквит, ягодное конфи и розовый мусс.',
+            imageUrl: '/images/products/pink-berry-mousse.jpg'
+        },
+        {
+            id: 'lavender-forest',
+            name: 'Lavender Forest',
+            label: 'Ванильный бисквит, сливочный крем и ягоды чёрной смородины.',
+            imageUrl: '/images/products/lavender-berry-mousse.jpg'
+        },
+        {
+            id: 'caramel-crunch',
+            name: 'Caramel Crunch Cube',
+            label: 'Ванильный бисквит с шоколадной крошкой, солёная карамель и орехи.',
+            imageUrl: '/images/products/caramel-crunch.jpg'
+        },
+        {
+            id: 'lemon-blueberry',
+            name: 'Lemon Blueberry Glow',
+            label: 'Лимонный курд, черничный мусс и ванильный бисквит.',
+            imageUrl: '/images/products/lemon-blueberry.jpg'
+        },
+        {
+            id: 'strawberry-banana',
+            name: 'Strawberry Banana Dream',
+            label: 'Ванильный бисквит, банан и клубничное конфи.',
+            imageUrl: '/images/products/strawberry-banana.jpg'
+        },
+        {
+            id: 'pistachio-noir',
+            name: 'Pistachio Noir',
+            label: 'Шоколадный бисквит и фисташковый мусс.',
+            imageUrl: '/images/products/pistachio-choco.jpg'
+        }
+    ];
+
+    let currentCustomer = null;
+    let customProduct = null;        // продукт категории CUSTOM
+    let selectedFlavour = FLAVOURS[0];
+    let decorFileName = null;
+
+    function loadCurrentCustomer() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            currentCustomer = JSON.parse(raw);
+        } catch (e) {
+            console.warn('Cannot parse currentCustomer from localStorage', e);
+        }
+    }
+
+    async function findCustomProduct() {
+        try {
+            const res = await fetch('/api/products');
+            if (!res.ok) throw new Error('API error ' + res.status);
+            const data = await res.json();
+            customProduct = (data || []).find(p =>
+                (p.category && p.category.toUpperCase() === 'CUSTOM') ||
+                (p.name && p.name.toLowerCase().includes('custom'))
+            );
+            if (!customProduct) {
+                const status = document.getElementById('statusMessage');
+                status.textContent = 'Внимание: в каталоге не найден продукт категории CUSTOM. ' +
+                    'Создайте товар "Custom cake" через админку или POST /api/products.';
+                status.className = 'status err';
+                document.getElementById('submitBtn').disabled = true;
+            } else {
+                updatePricePreview();
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function setupChipControls() {
+        document.querySelectorAll('.inline-options').forEach(group => {
+            group.addEventListener('click', (ev) => {
+                const btn = ev.target.closest('.chip');
+                if (!btn) return;
+                group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+                btn.classList.add('selected');
+                updateSummary();
+                updatePricePreview();
+                updatePreview();
+            });
+        });
+    }
+
+    function getSelectedFromGroup(groupName) {
+        const group = document.querySelector(`.inline-options[data-name="${groupName}"]`);
+        if (!group) return null;
+        const active = group.querySelector('.chip.selected');
+        return active ? active.getAttribute('data-value') : null;
+    }
+
+    function buildFlavourGallery() {
+        const gallery = document.getElementById('flavourGallery');
+        gallery.innerHTML = '';
+        FLAVOURS.forEach((f, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'flavour-card' + (idx === 0 ? ' selected' : '');
+            btn.dataset.id = f.id;
+            btn.innerHTML = `
+                <div class="flavour-thumb">
+                    <img src="${f.imageUrl}" alt="${f.name}">
+                </div>
+                <div class="flavour-title">${f.name}</div>
+                <div class="flavour-desc">${f.label}</div>
+            `;
+            btn.addEventListener('click', () => {
+                selectedFlavour = f;
+                document.querySelectorAll('.flavour-card').forEach(c => c.classList.remove('selected'));
+                btn.classList.add('selected');
+                const flavourInput = document.getElementById('flavour');
+                flavourInput.value = `${f.name}: ${f.label}`;
+                updateSummary();
+                updatePreview();
+                updatePricePreview();
+            });
+            gallery.appendChild(btn);
+        });
+
+        // default
+        selectedFlavour = FLAVOURS[0];
+        document.getElementById('flavour').value = `${selectedFlavour.name}: ${selectedFlavour.label}`;
+    }
+
+    function getWeightValue() {
+        const el = document.getElementById('weight');
+        if (!el) return 2;
+        const n = Number(el.value);
+        return isNaN(n) || n <= 0 ? 2 : n;
+    }
+
+    function updateSummary() {
+        const size = document.getElementById('size').value;
+        const layers = document.getElementById('layers').value;
+        const servings = document.getElementById('servings').value;
+        const weight = getWeightValue();
+        const shape = getSelectedFromGroup('shape') || 'Круглый';
+
+        const list = document.getElementById('summaryList');
+        list.innerHTML = `
+            <li>Форма: ${shape}</li>
+            <li>${size} см · ${layers} ярус(а) · ${servings} порций · ~${weight} кг</li>
+            <li>Вкус: ${selectedFlavour ? selectedFlavour.name : '—'}</li>
+        `;
+
+        const sizeLabel = document.getElementById('previewSizeLabel');
+        sizeLabel.textContent = `${size} см · ${layers} ярус(а) · ~${weight} кг`;
+    }
+
+    function updatePricePreview() {
+        if (!customProduct) return;
+
+        // считаем, что basePrice = цена за 1 кг
+        const basePerKg = Number(customProduct.basePrice || 0);
+
+        const weight = getWeightValue();
+        const layers = Number(document.getElementById('layers').value || 1);
+        const decor = getSelectedFromGroup('decor') || 'Минималистичный';
+
+        let price = basePerKg * weight;
+
+        // наценка за многоярусный торт
+        if (layers === 2) {
+            price *= 1.25;
+        } else if (layers === 3) {
+            price *= 1.45;
+        }
+
+        // наценка за декор
+        if (decor === 'Ягоды' || decor === 'Цветы') {
+            price += 120;
+        } else if (decor === 'Детский') {
+            price += 160;
+        }
+
+        // премиальные вкусы чуть дороже
+        if (selectedFlavour && (
+            selectedFlavour.id === 'pistachio-noir' ||
+            selectedFlavour.id === 'caramel-crunch'
+        )) {
+            price *= 1.10;
+        }
+
+        const priceEl = document.getElementById('priceMain');
+        priceEl.textContent = Math.round(price) + ' MDL';
+    }
+
+    function updatePreview() {
+        const shape = getSelectedFromGroup('shape') || 'Круглый';
+        const decor = getSelectedFromGroup('decor') || 'Минималистичный';
+
+        const visual = document.getElementById('cakeVisual');
+        visual.classList.remove('shape-cube', 'shape-heart');
+        if (shape === 'Куб') {
+            visual.classList.add('shape-cube');
+        } else if (shape === 'Сердце') {
+            visual.classList.add('shape-heart');
+        }
+
+        const badge = document.getElementById('previewBadge');
+        badge.textContent = `${shape} · CUSTOM`;
+
+        const shapeLabel = document.getElementById('previewShapeLabel');
+        const decorLabel = document.getElementById('previewDecorLabel');
+        const flavourLabel = document.getElementById('previewFlavourLabel');
+
+        shapeLabel.textContent = shape;
+        decorLabel.textContent = decor;
+        flavourLabel.textContent = selectedFlavour ? selectedFlavour.name : '—';
+
+        const img = document.getElementById('previewImage');
+        if (selectedFlavour && selectedFlavour.imageUrl) {
+            img.src = selectedFlavour.imageUrl;
+        }
+    }
+
+    function setupDecorFileUpload() {
+        const input = document.getElementById('decorFile');
+        const preview = document.getElementById('decorPreview');
+
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) {
+                decorFileName = null;
+                preview.innerHTML = '';
+                return;
+            }
+            decorFileName = file.name;
+            const reader = new FileReader();
+            reader.onload = e => {
+                preview.innerHTML = `
+                    <img src="${e.target.result}" alt="decor">
+                    <span>${file.name}</span>
+                `;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function buildCommentFromForm(form) {
+        const shape = getSelectedFromGroup('shape');
+        const decor = getSelectedFromGroup('decor');
+        const size = form.size.value;
+        const layers = form.layers.value;
+        const servings = form.servings.value;
+        const weight = getWeightValue();
+        const flavourText = document.getElementById('flavour').value;
+        const sweetness = form.sweetness.value;
+        const inscription = form.inscription.value;
+        const extra = form.comment.value;
+
+        let parts = [];
+        parts.push(`Персональный торт: форма ${shape}, ${size} см, ${layers} ярус(а), ${servings} порций, ~${weight} кг.`);
+        parts.push(`Вкус: ${flavourText}. Сладость: ${sweetness}.`);
+        parts.push(`Декор: ${decor}.`);
+        if (inscription && inscription.trim().length > 0) {
+            parts.push(`Надпись: "${inscription.trim()}".`);
+        }
+        if (decorFileName) {
+            parts.push(`Клиент загрузил файл-референс декора: ${decorFileName} (файл пока не сохраняется на сервере).`);
+        }
+        if (extra && extra.trim().length > 0) {
+            parts.push(`Доп. пожелания: ${extra.trim()}.`);
+        }
+        return parts.join(' ');
+    }
+
+    async function handleSubmit(ev) {
+        ev.preventDefault();
+
+        const status = document.getElementById('statusMessage');
+        status.textContent = '';
+        status.className = 'status';
+
+        if (!currentCustomer) {
+            status.textContent = 'Чтобы оформить персональный заказ, войдите в личный кабинет.';
+            status.className = 'status err';
+            setTimeout(() => { window.location.href = '/auth.html'; }, 1200);
+            return;
+        }
+
+        if (!customProduct) {
+            status.textContent = 'Ошибка: в системе нет продукта категории CUSTOM.';
+            status.className = 'status err';
+            return;
+        }
+
+        const form = ev.target;
+        const pickupRaw = form.pickup.value;
+        if (!pickupRaw) {
+            status.textContent = 'Пожалуйста, выберите дату и время получения торта.';
+            status.className = 'status err';
+            return;
+        }
+
+        const comment = buildCommentFromForm(form);
+        const weightNum = getWeightValue();
+
+        // quantity = вес в кг
+        const payload = {
+            customerId: currentCustomer.id,
+            pickupTime: pickupRaw,
+            comment: comment,
+            items: [
+                { productId: customProduct.id, quantity: weightNum }
+            ]
+        };
+
+        document.getElementById('submitBtn').disabled = true;
+
+        try {
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('Order API error ' + res.status);
+
+            const data = await res.json();
+            status.textContent = 'Заявка на персональный торт создана! Номер заказа: #' + data.id;
+            status.className = 'status ok';
+        } catch (e) {
+            console.error(e);
+            status.textContent = 'Не удалось создать заказ. Попробуйте ещё раз или обратитесь администратору.';
+            status.className = 'status err';
+        } finally {
+            document.getElementById('submitBtn').disabled = false;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCurrentCustomer();
+        setupChipControls();
+        buildFlavourGallery();
+        setupDecorFileUpload();
+        updateSummary();
+        updatePreview();
+        findCustomProduct();
+        updatePricePreview();
+
+        const sizeEl = document.getElementById('size');
+        const layersEl = document.getElementById('layers');
+        const servingsEl = document.getElementById('servings');
+        const weightEl = document.getElementById('weight');
+
+        if (sizeEl) sizeEl.addEventListener('change', () => {
+            updateSummary();
+            updatePricePreview();
+            updatePreview();
+        });
+        if (layersEl) layersEl.addEventListener('change', () => {
+            updateSummary();
+            updatePricePreview();
+            updatePreview();
+        });
+        if (servingsEl) servingsEl.addEventListener('input', () => {
+            updateSummary();
+            updatePricePreview();
+            updatePreview();
+        });
+        if (weightEl) weightEl.addEventListener('input', () => {
+            updateSummary();
+            updatePricePreview();
+            updatePreview();
+        });
+
+        const form = document.getElementById('customCakeForm');
+        if (form) {
+            form.addEventListener('submit', handleSubmit);
+        }
+    });
+</script>
+
+</body>
+</html>

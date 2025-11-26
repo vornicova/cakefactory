@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CakeFactory · Личный кабинет</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --bg-main: #fdeff4;
+            --bg-card: #ffffff;
+            --accent: #f9a8c6;
+            --accent-dark: #f284b5;
+            --text-main: #2a1727;
+            --text-muted: #9b7c90;
+            --shadow-soft: 0 18px 40px rgba(0,0,0,.08);
+            --radius-large: 24px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .navbar {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .navbar-logo {
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+        }
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .navbar-menu a {
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .navbar-menu a::after {
+            content: "";
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 0; height: 2px;
+            background: var(--accent);
+            transition: width .2s;
+        }
+        .navbar-menu a:hover::after { width: 100%; }
+        .navbar-menu a.active::after { width: 100%; }
+
+        .navbar-cart {
+            font-size: 0.9rem;
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 18px rgba(0,0,0,.08);
+        }
+        .navbar-bell {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-right: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .navbar-bell-count {
+            min-width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #f97373;
+            color: #fff;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 10px 24px 40px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+            gap: 24px;
+            margin-top: 10px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-soft);
+            padding: 20px 22px 22px;
+        }
+
+        .card h1 {
+            margin: 0 0 6px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.8rem;
+        }
+        .card h2 {
+            margin: 0 0 8px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+        }
+        .card p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .profile-row {
+            margin-top: 14px;
+            font-size: 0.9rem;
+        }
+        .profile-row span.label {
+            display: inline-block;
+            width: 90px;
+            color: var(--text-muted);
+        }
+
+        .chip-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #fff4f8;
+            color: var(--accent-dark);
+            margin-top: 8px;
+        }
+
+        .btn-outline {
+            border-radius: 999px;
+            border: 1px solid rgba(0,0,0,0.12);
+            background: #fff;
+            padding: 9px 16px;
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+        .btn-danger {
+            border-radius: 999px;
+            border: none;
+            background: #f97373;
+            color: #fff;
+            padding: 8px 14px;
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+        .notifications-list {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+        .notification-card.new {
+            border-color: #f9a8c6;
+            background: #fff0f7;
+        }
+
+        .notification-pill-new {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #f97373;
+            color: #fff;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #402635;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+            z-index: 50;
+        }
+
+
+        .notification-card {
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 8px 10px;
+            background: #fff9fc;
+            font-size: 0.82rem;
+        }
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2px;
+        }
+        .notification-type {
+            font-weight: 600;
+        }
+        .notification-date {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+        .notification-body {
+            font-size: 0.8rem;
+            color: var(--text-main);
+        }
+
+        .orders-list {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 480px;
+            overflow-y: auto;
+        }
+
+        .order-card {
+            border-radius: 16px;
+            border: 1px solid rgba(0,0,0,0.06);
+            padding: 10px 12px 12px;
+            background: #fff;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+        .order-id {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .order-status {
+            font-size: 0.78rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #fff4f8;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--accent-dark);
+        }
+        .order-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .order-items {
+            font-size: 0.84rem;
+        }
+        .order-total {
+            margin-top: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-msg {
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .status-msg.err { color: #ba5c6e; }
+        .status-msg.ok { color: #1b8c4b; }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+                padding-inline: 16px;
+            }
+            .navbar-menu { flex-wrap: wrap; }
+            .page { padding-inline: 16px; }
+        }
+
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-logo">CAKEFACTORY</div>
+    <div class="navbar-menu">
+        <a href="/">Home</a>
+        <a href="/menu.html">Menu</a>
+        <a href="/cakes.html">Cakes</a>
+        <a href="/desserts.html">Pastries</a>
+        <a href="/account.html" class="active">Account</a>
+        <a href="/custom-cake.html">Custom cake</a>
+    </div><div class="navbar-cart">
+    <!-- Колокольчик уведомлений -->
+    <span id="notifBell" class="navbar-bell" onclick="window.location.href='/account.html'" style="display:none;">
+        🔔 <span id="notifCount" class="navbar-bell-count">0</span>
+    </span>
+
+    <a href="/cart.html">Cart (<span id="cartCount">0</span>)</a>
+    &nbsp;·&nbsp;
+    Admin · <a href="/admin.html">open</a>
+</div>
+
+</nav>
+
+<div class="page">
+    <div class="layout">
+        <section class="card">
+            <h1 id="welcomeTitle">Личный кабинет</h1>
+            <p id="welcomeSubtitle">
+                Здесь вы можете увидеть свои данные и историю заказов.
+            </p>
+
+            <div class="profile-row">
+                <span class="label">Имя:</span>
+                <span id="profileName">—</span>
+            </div>
+            <div class="profile-row">
+                <span class="label">Телефон:</span>
+                <span id="profilePhone">—</span>
+            </div>
+            <div class="profile-row">
+                <span class="label">E-mail:</span>
+                <span id="profileEmail">—</span>
+            </div>
+
+            <div class="chip-role" id="roleBadge" style="display:none;">
+                <span id="roleText">USER</span>
+            </div>
+
+            <div style="margin-top: 16px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn-outline" onclick="window.location.href='/custom-cake.html'">
+                    Создать персональный торт
+                </button>
+                <button class="btn-danger" onclick="logout()">
+                    Выйти
+                </button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Мои заказы</h2>
+            <p>Все заказы, оформленные с этого аккаунта.</p>
+
+            <div id="ordersStatus" class="status-msg"></div>
+            <div id="ordersList" class="orders-list"></div>
+
+            <hr style="margin:16px 0; border:none; border-top:1px solid rgba(0,0,0,0.06);">
+
+            <h2 style="margin-top:4px;">Уведомления</h2>
+            <p>Все статусы заказов и оплат.</p>
+
+            <div id="notificationsStatus" class="status-msg"></div>
+            <div id="notificationsList" class="notifications-list"></div>
+        </section>
+
+    </div>
+</div>
+
+<script src="/js/cart.js"></script>
+<script src="/js/notifications.js"></script>
+
+
+<script>
+    const STORAGE_KEY = 'currentCustomer';
+    let currentCustomer = null;
+
+    function logout() {
+        localStorage.removeItem(STORAGE_KEY);
+        window.location.href = '/auth.html';
+    }
+
+    function loadCurrentCustomerOrRedirect() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                window.location.href = '/auth.html';
+                return;
+            }
+            currentCustomer = JSON.parse(raw);
+        } catch (e) {
+            console.warn('Cannot parse currentCustomer', e);
+            window.location.href = '/auth.html';
+            return;
+        }
+    }
+
+    function fillProfile() {
+        if (!currentCustomer) return;
+        document.getElementById('welcomeTitle').textContent =
+            'Привет, ' + (currentCustomer.name || 'гость') + '!';
+        document.getElementById('profileName').textContent = currentCustomer.name || '—';
+        document.getElementById('profilePhone').textContent = currentCustomer.phone || '—';
+        document.getElementById('profileEmail').textContent = currentCustomer.email || '—';
+
+        if (currentCustomer.role) {
+            const badge = document.getElementById('roleBadge');
+            const text = document.getElementById('roleText');
+            badge.style.display = 'inline-flex';
+            text.textContent = currentCustomer.role.toUpperCase();
+        }
+    }
+
+    function renderOrders(orders) {
+        const listEl = document.getElementById('ordersList');
+        const statusEl = document.getElementById('ordersStatus');
+        listEl.innerHTML = '';
+
+        if (!orders || orders.length === 0) {
+            statusEl.textContent = 'У вас пока нет заказов.';
+            statusEl.className = 'status-msg';
+            return;
+        }
+
+        statusEl.textContent = `Найдено заказов: ${orders.length}`;
+        statusEl.className = 'status-msg ok';
+
+        orders.forEach(o => {
+            const card = document.createElement('article');
+            card.className = 'order-card';
+
+            const created = o.createdAt ? o.createdAt.replace('T', ' ') : '—';
+            const pickup = o.pickupTime ? o.pickupTime.replace('T', ' ') : '—';
+            const total = o.totalPrice ?? '—';
+            const status = o.status || 'NEW';
+
+            let itemsText = '—';
+            if (Array.isArray(o.items) && o.items.length > 0) {
+                itemsText = o.items
+                    .map(it => `${it.productName} ×${it.quantity}`)
+                    .join(', ');
+            }
+
+            const deliveryType = o.deliveryType || 'PICKUP';
+            const deliveryLabel = deliveryType === 'DELIVERY'
+                ? 'Доставка' + (o.deliveryFee ? ` (+${o.deliveryFee} MDL)` : '')
+                : 'Самовывоз';
+
+            // показываем кнопку только если заказ не DONE (пример)
+            const showPayButton = status === 'NEW' || status === 'INVOICE_CREATED';
+
+            const payButtonHtml = showPayButton ? `
+    <div style="margin-top: 8px; text-align: right;">
+        <button class="btn-outline" onclick="openPaymentPage(${o.id})">
+            Оплатить заказ
+        </button>
+    </div>
+` : '';
+
+
+            card.innerHTML = `
+            <div class="order-header">
+                <div class="order-id">Заказ #${o.id}</div>
+                <div class="order-status">${status}</div>
+            </div>
+            <div class="order-meta">
+                Создан: ${created}<br>
+                Получение: ${pickup}<br>
+                Способ получения: ${deliveryLabel}
+            </div>
+            <div class="order-items">
+                ${itemsText}
+            </div>
+            <div class="order-total">
+                Итого: ${total} MDL
+            </div>
+            ${payButtonHtml}
+        `;
+            listEl.appendChild(card);
+        });
+
+
+
+    }
+    function openPaymentPage(orderId) {
+        window.open('/orders/' + encodeURIComponent(orderId) + '/payment', '_blank');
+    }
+
+
+
+
+
+    async function loadOrders() {
+        const statusEl = document.getElementById('ordersStatus');
+        const listEl = document.getElementById('ordersList');
+
+        if (!currentCustomer || !currentCustomer.id) {
+            statusEl.textContent = 'Войдите, чтобы увидеть свои заказы.';
+            statusEl.className = 'status-msg';
+            listEl.innerHTML = '';
+            return;
+        }
+
+        statusEl.textContent = 'Загружаем заказы...';
+        statusEl.className = 'status-msg';
+
+        try {
+            const resp = await fetch(
+                '/api/orders?customerId=' + encodeURIComponent(currentCustomer.id),
+                { headers: { 'Accept': 'application/json' } }
+            );
+
+            const text = await resp.text(); // читаем как текст
+
+            if (!resp.ok) {
+                console.error('Order API error', resp.status, text);
+                statusEl.textContent = 'Не удалось загрузить заказы.';
+                statusEl.className = 'status-msg err';
+                return;
+            }
+
+            let data = [];
+            try {
+                data = text ? JSON.parse(text) : [];
+            } catch (e) {
+                console.error('Invalid JSON from /api/orders:', text, e);
+                statusEl.textContent = 'Ответ сервера с заказами некорректный (не JSON).';
+                statusEl.className = 'status-msg err';
+                return;
+            }
+
+            renderOrders(Array.isArray(data) ? data : []);
+        } catch (e) {
+            console.error('loadOrders error', e);
+            statusEl.textContent = 'Ошибка при загрузке заказов.';
+            statusEl.className = 'status-msg err';
+        }
+    }
+    function isNewNotification(n) {
+        if (!n.createdAt) return false;
+        const d = new Date(n.createdAt);
+        if (isNaN(d)) return false;
+        const diff = Date.now() - d.getTime();
+        const ONE_HOUR = 60 * 60 * 1000; // считаем новым в течение часа
+        return diff <= ONE_HOUR;
+    }
+
+    function showToast(message) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = message;
+        t.style.display = 'block';
+        setTimeout(() => {
+            t.style.display = 'none';
+        }, 4000);
+    }
+
+    function renderNotifications(list) {
+        const listEl = document.getElementById('notificationsList');
+        const statusEl = document.getElementById('notificationsStatus');
+        listEl.innerHTML = '';
+
+        if (!list || list.length === 0) {
+            statusEl.textContent = 'У вас пока нет уведомлений.';
+            statusEl.className = 'status-msg';
+            return false;
+        }
+
+        statusEl.textContent = `Уведомлений: ${list.length}`;
+        statusEl.className = 'status-msg ok';
+
+        let hasNew = false;
+
+        list.forEach(n => {
+            const card = document.createElement('article');
+            const created = n.createdAt ? n.createdAt.replace('T', ' ') : '—';
+            const type = n.type || 'INFO';
+            const body = n.body || '';
+            const orderId = n.orderId;
+
+            const isNew = isNewNotification(n);
+            if (isNew) {
+                hasNew = true;
+            }
+
+            card.className = 'notification-card' + (isNew ? ' new' : '');
+
+            card.innerHTML = `
+                <div class="notification-header">
+                    <div class="notification-type">
+                        ${type === 'ORDER_STATUS' ? 'Статус заказа' : type}
+                        ${orderId ? ` · #${orderId}` : ''}
+                        ${isNew ? '<span class="notification-pill-new">НОВОЕ</span>' : ''}
+                    </div>
+                    <div class="notification-date">${created}</div>
+                </div>
+                <div class="notification-body">
+                    ${body}
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+
+        return hasNew;
+    }
+
+    async function loadNotifications() {
+        const statusEl = document.getElementById('notificationsStatus');
+        statusEl.textContent = 'Загружаем уведомления...';
+        statusEl.className = 'status-msg';
+
+        try {
+            const resp = await fetch('/api/notifications?customerId=' + encodeURIComponent(currentCustomer.id));
+            if (!resp.ok) {
+                throw new Error('Ошибка загрузки уведомлений (' + resp.status + ')');
+            }
+            const data = await resp.json();
+            const list = Array.isArray(data) ? data : [];
+
+            const hasNew = renderNotifications(list);
+            if (hasNew) {
+                showToast('У вас новые уведомления по заказам');
+            }
+        } catch (e) {
+            console.error(e);
+            statusEl.textContent = e.message || 'Не удалось загрузить уведомления.';
+            statusEl.className = 'status-msg err';
+        }
+    }
+
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCurrentCustomerOrRedirect();
+        if (!currentCustomer) return;
+        fillProfile();
+        loadOrders();
+        loadNotifications();
+    });
+
+
+</script>
+<div id="toast" class="toast" style="display:none;">
+    У вас новые уведомления по заказам
+</div>
+
+</body>
+</html>

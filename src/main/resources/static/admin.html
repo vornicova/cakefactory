@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CakeFactory – Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Шрифты такие же, как на главной -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --bg-main: #fdeff4;
+            --bg-section: #fff7f9;
+            --bg-card: #ffffff;
+            --accent: #f9a8c6;
+            --accent-dark: #f284b5;
+            --text-main: #2a1727;
+            --text-muted: #9b7c90;
+            --badge-bg: #fde1ea;
+            --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.08);
+            --radius-large: 24px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .layout {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px 18px 40px;
+        }
+
+        /* header */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .logo {
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .btn-ghost {
+            border-radius: 999px;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            background: #fff;
+            padding: 8px 18px;
+            cursor: pointer;
+            font-size: 0.86rem;
+        }
+
+        /* tabs */
+
+        .tabs {
+            background: #fff;
+            border-radius: var(--radius-large);
+            padding: 12px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            border-radius: 999px;
+            border: 0;
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(249, 168, 198, 0.6);
+        }
+
+        /* cards / content */
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.3fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-soft);
+            padding: 16px 18px 18px;
+        }
+
+        .card-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .card-title h2 {
+            font-family: "Playfair Display", serif;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .card-title span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            color: var(--text-main);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 6px 6px;
+            border-bottom: 1px solid #f0dfe7;
+            vertical-align: top;
+        }
+
+        .table th {
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-pill {
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+        }
+
+        .status-new { background: #fde1ec; }
+        .status-confirmed { background: #e4f7e6; }
+        .status-in_progress { background: #fff6d4; }
+        .status-ready { background: #e0f2fe; }
+        .status-cancelled { background: #ffe0e0; }
+
+        .small {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 8px;
+            font-size: 0.82rem;
+        }
+
+        .form-grid label {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .input,
+        .select {
+            width: 100%;
+            border-radius: 999px;
+            border: 1px solid #f0dfe7;
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .textarea {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid #f0dfe7;
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            min-height: 70px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff;
+            padding: 8px 18px;
+            font-size: 0.86rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(249, 168, 198, 0.6);
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            border-radius: 999px;
+            border: 1px solid rgba(0,0,0,0.12);
+            background: #fff;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .pill-filter {
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pill-filter button {
+            border-radius: 999px;
+            border: 0;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            background: #fff4f8;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .pill-filter button.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .mt-8 { margin-top: 8px; }
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+        .mb-8 { margin-bottom: 8px; }
+
+        @media (max-width: 900px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <header class="header">
+        <div class="logo">CAKEFACTORY · Admin</div>
+        <div class="header-right">
+            <span class="small">
+                Logged in as <b id="headerAdminName">Admin</b>
+            </span>
+            <a href="/" class="btn-ghost">Back to site</a>
+        </div>
+    </header>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" data-section="orders">Orders</button>
+        <button class="tab-btn" data-section="products">Products</button>
+        <button class="tab-btn" data-section="customers">Customers</button>
+        <button class="tab-btn" data-section="payments">Payments</button>
+        <button class="tab-btn" data-section="inventory">Inventory</button>
+        <button class="tab-btn" data-section="notifications">Notifications</button>
+    </div>
+
+    <!-- ORDERS -->
+    <section id="orders" class="section active">
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-title">
+                    <h2>Orders</h2>
+                    <span id="ordersCountLabel">0 orders</span>
+                </div>
+                <div class="pill-filter mb-8">
+                    <button data-status="" class="active" onclick="filterOrders(this, '')">All</button>
+                    <button data-status="NEW" onclick="filterOrders(this, 'NEW')">New</button>
+                    <button data-status="IN_PROGRESS" onclick="filterOrders(this, 'IN_PROGRESS')">In progress</button>
+                    <button data-status="READY" onclick="filterOrders(this, 'READY')">Ready</button>
+                    <button data-status="CONFIRMED" onclick="filterOrders(this, 'CONFIRMED')">Confirmed</button>
+                </div>
+                <table class="table" id="ordersTable">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Pickup</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <h2>Change status</h2>
+                    <span>Fast update</span>
+                </div>
+                <div class="form-grid">
+                    <div>
+                        <label for="statusOrderId">Order ID</label>
+                        <input id="statusOrderId" class="input" type="number" min="1">
+                    </div>
+                    <div>
+                        <label for="statusSelect">New status</label>
+                        <select id="statusSelect" class="select">
+                            <option value="NEW">NEW</option>
+                            <option value="CONFIRMED">CONFIRMED</option>
+                            <option value="IN_PROGRESS">IN_PROGRESS</option>
+                            <option value="READY">READY</option>
+                            <option value="DONE">DONE</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary mt-8" onclick="changeStatusManual()">Update</button>
+                    <div class="small mt-8">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" class="section">
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-title">
+                    <h2>Products</h2>
+                    <span id="productsCountLabel">0 items</span>
+                </div>
+                <table class="table" id="productsTable">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Active</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <h2>New product</h2>
+                    <span>Create</span>
+                </div>
+                <form id="productForm" class="form-grid">
+                    <div>
+                        <label>Name</label>
+                        <input class="input" id="pName" required>
+                    </div>
+                    <div>
+                        <label>Description</label>
+                        <textarea class="textarea" id="pDescription"></textarea>
+                    </div>
+                    <div>
+                        <label>Base price (MDL)</label>
+                        <input class="input" id="pPrice" type="number" step="0.01" min="0" required>
+                    </div>
+                    <div>
+                        <label>Category</label>
+                        <input class="input" id="pCategory" placeholder="CAKE / DESSERT / CUSTOM ...">
+                    </div>
+                    <div>
+                        <label>Image URL (optional)</label>
+                        <input class="input" id="pImage">
+                    </div>
+                    <div>
+                        <label>
+                            <input type="checkbox" id="pActive" checked> Active
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary mt-8">Save product</button>
+
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="customers" class="section">
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-title">
+                    <h2>Customers</h2>
+                    <span id="customersCountLabel">0 customers</span>
+                </div>
+                <table class="table" id="customersTable">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <h2>Quick register</h2>
+                </div>
+                <form id="customerForm" class="form-grid">
+                    <div>
+                        <label>Name</label>
+                        <input class="input" id="cName" required>
+                    </div>
+                    <div>
+                        <label>Email</label>
+                        <input class="input" id="cEmail" type="email" required>
+                    </div>
+                    <div>
+                        <label>Phone</label>
+                        <input class="input" id="cPhone">
+                    </div>
+                    <div>
+                        <label>Password</label>
+                        <input class="input" id="cPassword" type="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary mt-8">Register</button>
+
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section id="payments" class="section">
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-title">
+                    <h2>Payments</h2>
+                    <span id="paymentsCountLabel">0 payments</span>
+                </div>
+                <table class="table" id="paymentsTable">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Order</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Method</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <h2>Create payment</h2>
+                    <span>For existing order</span>
+                </div>
+                <form id="paymentForm" class="form-grid">
+                    <div>
+                        <label>Order ID</label>
+                        <input class="input" id="payOrderId" type="number" min="1" required>
+                    </div>
+                    <div>
+                        <label>Amount</label>
+                        <input class="input" id="payAmount" type="number" step="0.01" min="0" required>
+                    </div>
+                    <div>
+                        <label>Currency</label>
+                        <input class="input" id="payCurrency" value="MDL">
+                    </div>
+                    <div>
+                        <label>Method</label>
+                        <input class="input" id="payMethod" value="CARD">
+                    </div>
+                    <button type="submit" class="btn-primary mt-8">Create</button>
+                    <div class="small mt-8">
+                        После создания можно подтвердить платёж (confirm) или вернуть (refund).
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="inventory" class="section">
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-title">
+                    <h2>Ingredients</h2>
+                    <span id="ingCountLabel">0 items</span>
+                </div>
+                <table class="table" id="ingTable">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Stock</th>
+                        <th>Min</th>
+                        <th>Unit</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <h2>Add / Adjust</h2>
+                    <span>Inventory</span>
+                </div>
+                <form id="ingForm" class="form-grid">
+                    <div>
+                        <label>New ingredient name</label>
+                        <input class="input" id="ingName">
+                    </div>
+                    <div>
+                        <label>Unit (KG / L / PCS)</label>
+                        <input class="input" id="ingUnit">
+                    </div>
+                    <div>
+                        <label>Initial stock</label>
+                        <input class="input" id="ingStock" type="number" step="0.01">
+                    </div>
+                    <div>
+                        <label>Min stock</label>
+                        <input class="input" id="ingMin" type="number" step="0.01">
+                    </div>
+                    <button type="button" class="btn-primary mt-8" onclick="createIngredient()">Create ingredient</button>
+                </form>
+
+                <hr class="mt-16 mb-8">
+
+                <div class="form-grid">
+                    <div>
+                        <label>Ingredient ID</label>
+                        <input class="input" id="adjIngId" type="number" min="1">
+                    </div>
+                    <div>
+                        <label>Adjust amount (+/-)</label>
+                        <input class="input" id="adjAmount" type="number" step="0.01">
+                    </div>
+                    <div>
+                        <label>Reason</label>
+                        <input class="input" id="adjReason" value="MANUAL">
+                    </div>
+                    <button class="btn-outline mt-8" onclick="adjustStock()">Apply</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="notifications" class="section">
+        <div class="card">
+            <div class="card-title">
+                <h2>Notifications</h2>
+                <span id="notifCountLabel">0 notifications</span>
+            </div>
+            <table class="table" id="notifTable">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Type</th>
+                    <th>Channel</th>
+                    <th>Recipient</th>
+                    <th>Text</th>
+                    <th>Order</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+    // ---- auth helper: текущий пользователь из localStorage ----
+    function getCurrentCustomer() {
+        const raw = localStorage.getItem('currentCustomer');
+        if (!raw) return null;
+        try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const current = getCurrentCustomer();
+
+        // допускаем любые варианты написания роли: admin, Admin, ROLE_ADMIN и т.п.
+        const role = current && current.role ? String(current.role).toUpperCase() : null;
+
+        if (!current || role !== 'ADMIN') {
+            // нет пользователя или роль не ADMIN – отправляем на логин
+            window.location.href = '/auth.html';
+            return;
+        }
+
+        const headerName = document.getElementById('headerAdminName');
+        if (headerName) {
+            headerName.textContent = current.name || 'Admin';
+        }
+
+        // стартуем с таба Orders
+        loadOrders();
+    });
+
+
+
+    // ---- tabs ----
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.section');
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabButtons.forEach(b => b.classList.remove('active'));
+            sections.forEach(s => s.classList.remove('active'));
+
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.section).classList.add('active');
+
+            switch (btn.dataset.section) {
+                case 'orders':      loadOrders();      break;
+                case 'products':    loadProducts();    break;
+                case 'customers':   loadCustomers();   break;
+                case 'payments':    loadPayments();    break;
+                case 'inventory':   loadIngredients(); break;
+                case 'notifications': loadNotifications(); break;
+            }
+        });
+    });
+
+    // ---- helpers ----
+    async function apiGet(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(await res.text() || res.status);
+        return res.json();
+    }
+
+    async function apiSend(url, options) {
+        const res = await fetch(url, options);
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (!res.ok) {
+            throw new Error(data && data.message ? data.message : ('Error ' + res.status));
+        }
+        return data;
+    }
+
+    function statusClass(status) {
+        if (!status) return 'status-pill';
+        const key = status.toLowerCase();
+        if (key === 'new') return 'status-pill status-new';
+        if (key === 'confirmed') return 'status-pill status-confirmed';
+        if (key === 'in_progress') return 'status-pill status-in_progress';
+        if (key === 'ready') return 'status-pill status-ready';
+        if (key === 'cancelled') return 'status-pill status-cancelled';
+        return 'status-pill';
+    }
+
+    function shortDate(iso) {
+        if (!iso) return '';
+        return iso.replace('T', ' ').substring(0, 16);
+    }
+
+    function showAlert(msg) {
+        alert(msg);
+    }
+
+    // ---- ORDERS ----
+    let allOrders = [];
+    async function loadOrders(statusFilter = '') {
+        try {
+            const url = statusFilter ? `/api/orders?status=${encodeURIComponent(statusFilter)}` : '/api/orders';
+            const data = await apiGet(url);
+            allOrders = data;
+            renderOrders(data);
+        } catch (e) {
+            showAlert('Orders error: ' + e.message);
+        }
+    }
+
+    function renderOrders(list) {
+        const tbody = document.querySelector('#ordersTable tbody');
+        tbody.innerHTML = '';
+        list.forEach(o => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${o.id}</td>
+                <td>
+                    ${o.customerName || '-'}<br>
+                    <span class="small">${o.customerPhone || ''}</span>
+                </td>
+                <td>${o.totalPrice ?? ''}</td>
+                <td>
+                    <span class="${statusClass(o.status)}">${o.status}</span>
+                </td>
+                <td><span class="small">${shortDate(o.pickupTime)}</span></td>
+                <td>
+                    <button class="btn-sm btn-outline" onclick="prefillStatus(${o.id}, '${o.status}')">Edit</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+        document.getElementById('ordersCountLabel').textContent = `${list.length} orders`;
+    }
+
+    function prefillStatus(id, status) {
+        document.getElementById('statusOrderId').value = id;
+        document.getElementById('statusSelect').value = status || 'NEW';
+    }
+
+    async function changeStatusManual() {
+        const id = document.getElementById('statusOrderId').value;
+        const status = document.getElementById('statusSelect').value;
+        if (!id) return;
+        try {
+            await apiSend(`/api/orders/${id}/status?status=${encodeURIComponent(status)}`, { method: 'PATCH' });
+            await loadOrders();
+        } catch (e) {
+            showAlert('Status change error: ' + e.message);
+        }
+    }
+
+    function filterOrders(btn, status) {
+        document.querySelectorAll('.pill-filter button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadOrders(status);
+    }
+
+    // ---- PRODUCTS ----
+    async function loadProducts() {
+        try {
+            const data = await apiGet('/api/products');
+            const tbody = document.querySelector('#productsTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.category || ''}</td>
+                    <td>${p.basePrice ?? ''}</td>
+                    <td>${p.active ? 'Yes' : 'No'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('productsCountLabel').textContent = `${data.length} items`;
+        } catch (e) {
+            showAlert('Products error: ' + e.message);
+        }
+    }
+
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            name: document.getElementById('pName').value,
+            description: document.getElementById('pDescription').value,
+            basePrice: parseFloat(document.getElementById('pPrice').value),
+            category: document.getElementById('pCategory').value,
+            imageUrl: document.getElementById('pImage').value || null,
+            active: document.getElementById('pActive').checked
+        };
+        try {
+            await apiSend('/api/products', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            e.target.reset();
+            document.getElementById('pActive').checked = true;
+            await loadProducts();
+        } catch (err) {
+            showAlert('Create product error: ' + err.message);
+        }
+    });
+
+    // ---- CUSTOMERS ----
+    async function loadCustomers() {
+        try {
+            const data = await apiGet('/api/customers');
+            const tbody = document.querySelector('#customersTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${c.id}</td>
+                    <td>${c.name || ''}</td>
+                    <td>${c.email || ''}</td>
+                    <td>${c.phone || ''}</td>
+                    <td>${c.role || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('customersCountLabel').textContent = `${data.length} customers`;
+        } catch (e) {
+            showAlert('Customers error: ' + e.message);
+        }
+    }
+
+    document.getElementById('customerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            name: document.getElementById('cName').value,
+            email: document.getElementById('cEmail').value,
+            phone: document.getElementById('cPhone').value,
+            password: document.getElementById('cPassword').value
+        };
+        try {
+            await apiSend('/api/customers/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            e.target.reset();
+            await loadCustomers();
+        } catch (err) {
+            showAlert('Register error: ' + err.message);
+        }
+    });
+
+    // ---- PAYMENTS ----
+    async function loadPayments() {
+        try {
+            const data = await apiGet('/api/payments');
+            const tbody = document.querySelector('#paymentsTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${p.id}</td>
+                    <td>${p.orderId}</td>
+                    <td>${p.amount ?? ''} ${p.currency || ''}</td>
+                    <td>${p.status || ''}</td>
+                    <td>${p.method || ''}</td>
+                    <td>
+                        <button class="btn-sm btn-outline" onclick="confirmPayment(${p.id})">Confirm</button>
+                        <button class="btn-sm btn-outline" onclick="refundPayment(${p.id})">Refund</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('paymentsCountLabel').textContent = `${data.length} payments`;
+        } catch (e) {
+            showAlert('Payments error: ' + e.message);
+        }
+    }
+
+    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            orderId: parseInt(document.getElementById('payOrderId').value, 10),
+            amount: parseFloat(document.getElementById('payAmount').value),
+            currency: document.getElementById('payCurrency').value,
+            method: document.getElementById('payMethod').value
+        };
+        try {
+            await apiSend('/api/payments', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            e.target.reset();
+            await loadPayments();
+        } catch (err) {
+            showAlert('Create payment error: ' + err.message);
+        }
+    });
+
+    async function confirmPayment(id) {
+        try {
+            await apiSend(`/api/payments/${id}/confirm`, { method: 'POST' });
+            await loadPayments();
+        } catch (e) {
+            showAlert('Confirm error: ' + e.message);
+        }
+    }
+
+    async function refundPayment(id) {
+        try {
+            await apiSend(`/api/payments/${id}/refund`, { method: 'POST' });
+            await loadPayments();
+        } catch (e) {
+            showAlert('Refund error: ' + e.message);
+        }
+    }
+
+    // ---- INVENTORY ----
+    async function loadIngredients() {
+        try {
+            const data = await apiGet('/api/inventory/ingredients');
+            const tbody = document.querySelector('#ingTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(i => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${i.id}</td>
+                    <td>${i.name}</td>
+                    <td>${i.stock ?? 0}</td>
+                    <td>${i.minStock ?? 0}</td>
+                    <td>${i.unit || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('ingCountLabel').textContent = `${data.length} items`;
+        } catch (e) {
+            showAlert('Inventory error: ' + e.message);
+        }
+    }
+
+    async function createIngredient() {
+        const payload = {
+            name: document.getElementById('ingName').value,
+            unit: document.getElementById('ingUnit').value,
+            stock: document.getElementById('ingStock').value || 0,
+            minStock: document.getElementById('ingMin').value || 0
+        };
+        if (!payload.name) {
+            showAlert('Name required');
+            return;
+        }
+        try {
+            await apiSend('/api/inventory/ingredients', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            await loadIngredients();
+        } catch (e) {
+            showAlert('Create ingredient error: ' + e.message);
+        }
+    }
+
+    async function adjustStock() {
+        const id = document.getElementById('adjIngId').value;
+        const amount = document.getElementById('adjAmount').value;
+        const reason = document.getElementById('adjReason').value;
+        if (!id || !amount) {
+            showAlert('Ingredient id and amount required');
+            return;
+        }
+        const payload = {
+            amount: parseFloat(amount),
+            reason: reason || 'MANUAL',
+            orderId: null
+        };
+        try {
+            await apiSend(`/api/inventory/ingredients/${id}/adjust`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            await loadIngredients();
+        } catch (e) {
+            showAlert('Adjust stock error: ' + e.message);
+        }
+    }
+
+    // ---- NOTIFICATIONS ----
+    async function loadNotifications() {
+        try {
+            const data = await apiGet('/api/notifications');
+            const tbody = document.querySelector('#notifTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(n => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${n.id}</td>
+                    <td>${n.type || ''}</td>
+                    <td>${n.channel || ''}</td>
+                    <td>${n.recipient || ''}</td>
+                    <td class="small">${n.subject || ''}<br>${n.body || ''}</td>
+                    <td>${n.orderId ?? ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('notifCountLabel').textContent = `${data.length} notifications`;
+        } catch (e) {
+            showAlert('Notifications error: ' + e.message);
+        }
+    }
+</script>
+
+</body>
+</html>

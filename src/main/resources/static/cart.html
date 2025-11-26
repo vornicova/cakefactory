@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CakeFactory · Cart & Checkout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --bg-main: #fdeff4;
+            --bg-card: #ffffff;
+            --accent: #f9a8c6;
+            --accent-dark: #f284b5;
+            --text-main: #2a1727;
+            --text-muted: #9b7c90;
+            --shadow-soft: 0 18px 40px rgba(0,0,0,.08);
+            --radius-large: 24px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .navbar {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .navbar-logo {
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+        }
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .navbar-menu a {
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .navbar-menu a::after {
+            content: "";
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 0; height: 2px;
+            background: var(--accent);
+            transition: width .2s;
+        }
+        .navbar-menu a:hover::after { width: 100%; }
+
+        .navbar-cart {
+            font-size: 0.9rem;
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 18px rgba(0,0,0,.08);
+        }
+        .navbar-bell {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-right: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .navbar-bell-count {
+            min-width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #f97373;
+            color: #fff;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 10px 24px 40px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr);
+            gap: 24px;
+            margin-top: 10px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-soft);
+            padding: 20px 22px 22px;
+        }
+
+        .card h1, .card h2 {
+            margin: 0 0 8px;
+            font-family: "Playfair Display", serif;
+        }
+        .card h1 { font-size: 1.8rem; }
+        .card h2 { font-size: 1.4rem; }
+        .card p {
+            margin: 0 0 12px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .cart-item {
+            display: grid;
+            grid-template-columns: 72px minmax(0,1fr) auto;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 16px;
+            border: 1px solid rgba(0,0,0,0.06);
+            background: #fff;
+        }
+        .cart-item-image {
+            width: 72px;
+            height: 72px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #ffe1ec;
+        }
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .cart-item-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .cart-item-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .cart-item-qty {
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        .cart-qty-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .cart-qty-controls button {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: #ffe1ec;
+            cursor: pointer;
+        }
+        .cart-remove {
+            border: none;
+            background: none;
+            color: #d26075;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .cart-summary {
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        .cart-summary span.label {
+            color: var(--text-muted);
+        }
+        .cart-summary span.value {
+            font-weight: 600;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.08);
+            font-size: 0.9rem;
+            font-family: inherit;
+            margin-bottom: 10px;
+        }
+        textarea { resize: vertical; min-height: 70px; }
+
+        .btn-primary {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 10px 22px rgba(249,168,198,0.7);
+        }
+        .btn-primary:disabled {
+            opacity: .5;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .status-msg {
+            margin-top: 6px;
+            font-size: 0.85rem;
+        }
+        .status-msg.err { color: #c2405a; }
+        .status-msg.ok { color: #1b8c4b; }
+
+        .footer-mini {
+            margin-top: 26px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+                padding-inline: 16px;
+            }
+            .navbar-menu { flex-wrap: wrap; }
+            .page { padding-inline: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-logo">CAKEFACTORY</div>
+    <div class="navbar-menu">
+        <a href="/">Home</a>
+        <a href="/menu.html">Menu</a>
+        <a href="/cakes.html">Cakes</a>
+        <a href="/desserts.html">Pastries</a>
+        <a href="/account.html">Account</a>
+        <a href="/custom-cake.html">Custom cake</a>
+    </div>
+    <div class="navbar-cart">
+        <!-- Колокольчик уведомлений -->
+        <span id="notifBell" class="navbar-bell" onclick="window.location.href='/account.html'" style="display:none;">
+        🔔 <span id="notifCount" class="navbar-bell-count">0</span>
+    </span>
+
+        <a href="/cart.html">Cart (<span id="cartCount">0</span>)</a>
+        &nbsp;·&nbsp;
+        Admin · <a href="/admin.html">open</a>
+    </div>
+
+</nav>
+
+<div class="page">
+    <div class="layout">
+        <section class="card">
+            <h1>Корзина</h1>
+            <p>Проверьте состав заказа перед оформлением.</p>
+            <div id="cartItems" class="cart-items"></div>
+            <div class="cart-summary">
+                <span class="label">Итого:</span>
+                <span class="value" id="cartTotal">0 MDL</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Оформление заказа</h2>
+            <p>Выберите время самовывоза и добавьте комментарий для кондитера.</p>
+
+            <form id="checkoutForm">
+                <label for="pickupTime">Время самовывоза</label>
+                <input type="datetime-local" id="pickupTime" required>
+
+                <label for="comment">Комментарий</label>
+                <textarea id="comment" placeholder="Например: без орехов, надпись на торте, цвет свечей..."></textarea>
+
+                <button type="submit" class="btn-primary" id="checkoutBtn">
+                    Оформить заказ
+                </button>
+                <div id="checkoutStatus" class="status-msg"></div>
+            </form>
+        </section>
+    </div>
+
+    <div class="footer-mini">
+        © <span id="year"></span> CakeFactory · Cart & Checkout
+    </div>
+</div>
+
+<script src="/js/cart.js"></script>
+<script src="/js/notifications.js"></script>
+
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const cartContainer = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+
+    function renderCart() {
+        const items = window.cartApi.getCartItems();
+        cartContainer.innerHTML = '';
+
+        if (items.length === 0) {
+            cartContainer.innerHTML = '<p style="color:#9b7c90;font-size:0.9rem;">Ваша корзина пуста.</p>';
+            cartTotalEl.textContent = '0 MDL';
+            return;
+        }
+
+        let total = 0;
+
+        items.forEach(item => {
+            const lineTotal = (item.price || 0) * (item.quantity || 0);
+            total += lineTotal;
+
+            const el = document.createElement('div');
+            el.className = 'cart-item';
+            el.innerHTML = `
+                <div class="cart-item-image">
+                    ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}">` : ''}
+                </div>
+                <div>
+                    <div class="cart-item-name">${item.name}</div>
+                    <div class="cart-item-meta">${item.category || ''}</div>
+                    <button class="cart-remove" data-id="${item.id}">Удалить</button>
+                </div>
+                <div class="cart-item-qty">
+                    <div>${lineTotal.toFixed(2)} MDL</div>
+                    <div class="cart-qty-controls">
+                        <button data-action="dec" data-id="${item.id}">-</button>
+                        <span>${item.quantity}</span>
+                        <button data-action="inc" data-id="${item.id}">+</button>
+                    </div>
+                </div>
+            `;
+            cartContainer.appendChild(el);
+        });
+
+        cartTotalEl.textContent = total.toFixed(2) + ' MDL';
+    }
+
+    // обработка +/- и удаления
+    cartContainer.addEventListener('click', (e) => {
+        const btn = e.target;
+        const id = btn.dataset.id;
+        if (!id) return;
+
+        const items = window.cartApi.getCartItems();
+        const index = items.findIndex(it => String(it.id) === String(id));
+        if (index === -1) return;
+
+        if (btn.dataset.action === 'inc') {
+            items[index].quantity += 1;
+        } else if (btn.dataset.action === 'dec') {
+            items[index].quantity -= 1;
+            if (items[index].quantity <= 0) {
+                items.splice(index, 1);
+            }
+        } else if (btn.classList.contains('cart-remove')) {
+            items.splice(index, 1);
+        } else {
+            return;
+        }
+
+        window.cartApi.saveCartItems(items);
+        window.cartApi.updateCartCount();
+        renderCart();
+    });
+
+    // --- оформление заказа ---
+    async function handleCheckout(ev) {
+        ev.preventDefault();
+        const statusEl = document.getElementById('checkoutStatus');
+        const btn = document.getElementById('checkoutBtn');
+
+        const items = window.cartApi.getCartItems();
+        if (items.length === 0) {
+            statusEl.textContent = 'Корзина пуста.';
+            statusEl.className = 'status-msg err';
+            return;
+        }
+
+        // нужно, чтобы пользователь был залогинен
+        const rawUser = localStorage.getItem('currentCustomer');
+        if (!rawUser) {
+            statusEl.textContent = 'Сначала войдите в аккаунт.';
+            statusEl.className = 'status-msg err';
+            setTimeout(() => {
+                window.location.href = '/auth.html';
+            }, 800);
+            return;
+        }
+
+        let customer;
+        try {
+            customer = JSON.parse(rawUser);
+        } catch (e) {
+            statusEl.textContent = 'Ошибка чтения профиля. Войдите ещё раз.';
+            statusEl.className = 'status-msg err';
+            localStorage.removeItem('currentCustomer');
+            return;
+        }
+
+        const pickupTime = document.getElementById('pickupTime').value;
+        const comment = document.getElementById('comment').value;
+
+        // тело запроса совпадает с CreateOrderRequest в backend
+        const payload = {
+            customerId: customer.id,
+            pickupTime: pickupTime || null,
+            comment: comment || '',
+            items: items.map(it => ({
+                productId: it.id,
+                quantity: it.quantity
+            }))
+        };
+
+        statusEl.textContent = '';
+        statusEl.className = 'status-msg';
+        btn.disabled = true;
+
+        try {
+            const resp = await fetch('/api/orders', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) {
+                throw new Error('Ошибка оформления заказа (' + resp.status + ')');
+            }
+            const order = await resp.json();
+            // очищаем корзину
+            window.cartApi.saveCartItems([]);
+            window.cartApi.updateCartCount();
+            renderCart();
+            statusEl.textContent = 'Заказ #' + order.id + ' успешно создан!';
+            statusEl.className = 'status-msg ok';
+            // перенаправим в личный кабинет через пару секунд
+            setTimeout(() => {
+                window.location.href = '/account.html';
+            }, 1200);
+        } catch (e) {
+            console.error(e);
+            statusEl.textContent = e.message || 'Не удалось оформить заказ.';
+            statusEl.className = 'status-msg err';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', handleCheckout);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderCart();
+    });
+</script>
+
+</body>
+</html>

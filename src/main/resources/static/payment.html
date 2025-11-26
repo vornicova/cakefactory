@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CakeFactory · Оплата заказа</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --bg-main: #fdeff4;
+            --bg-card: #ffffff;
+            --accent: #f9a8c6;
+            --accent-dark: #f284b5;
+            --text-main: #2a1727;
+            --text-muted: #9b7c90;
+            --shadow-soft: 0 18px 40px rgba(0,0,0,.08);
+            --radius-large: 24px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #ffe4f2 0, #fdeff4 40%, #fdeff4 100%);
+            color: var(--text-main);
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .navbar {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-logo {
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .navbar-menu a {
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        .navbar-menu a::after {
+            content: "";
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 0; height: 2px;
+            background: var(--accent);
+            transition: width .2s;
+        }
+
+        .navbar-menu a:hover::after { width: 100%; }
+        .navbar-menu a.active::after { width: 100%; }
+
+        .navbar-cart {
+            font-size: 0.9rem;
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 18px rgba(0,0,0,.08);
+        }
+
+        .page {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 10px 24px 40px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-soft);
+            padding: 26px 26px 28px;
+            margin-top: 12px;
+        }
+
+        .card h1 {
+            margin: 0 0 6px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.9rem;
+        }
+
+        .card p.subtitle {
+            margin: 0 0 14px;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .order-summary {
+            background: #fff9fc;
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .order-summary-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .order-summary-value {
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        .order-total-amount {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            background: #fff4f8;
+            color: var(--accent-dark);
+        }
+
+        .status-msg {
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .status-msg.err { color: #ba5c6e; }
+        .status-msg.ok { color: #1b8c4b; }
+
+        .payment-form {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.12);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .field-input:focus {
+            border-color: var(--accent-dark);
+            box-shadow: 0 0 0 2px rgba(242,132,181,0.2);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            margin-top: 4px;
+            width: 100%;
+            border-radius: 999px;
+            border: none;
+            padding: 11px 18px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f9a8c6, #f284b5);
+            color: #fff;
+            box-shadow: 0 12px 26px rgba(0,0,0,0.15);
+            transition: transform .08s, box-shadow .08s, filter .08s;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.03);
+            transform: translateY(-1px);
+            box-shadow: 0 15px 32px rgba(0,0,0,0.18);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+        }
+
+        .btn-secondary {
+            margin-top: 10px;
+            width: 100%;
+            border-radius: 999px;
+            border: 1px solid rgba(0,0,0,0.12);
+            background: #fff;
+            padding: 9px 18px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .small-note {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #402635;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+            z-index: 50;
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+                padding-inline: 16px;
+            }
+            .navbar-menu { flex-wrap: wrap; }
+            .page { padding-inline: 16px; }
+            .order-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-logo">CAKEFACTORY</div>
+    <div class="navbar-menu">
+        <a href="/">Home</a>
+        <a href="/menu.html">Menu</a>
+        <a href="/cakes.html">Cakes</a>
+        <a href="/desserts.html">Pastries</a>
+        <a href="/account.html">Account</a>
+        <a href="/custom-cake.html">Custom cake</a>
+    </div>
+    <div class="navbar-cart">
+        <a href="/cart.html">Cart</a>
+    </div>
+</nav>
+
+<div class="page">
+    <section class="card">
+        <h1>Оплата заказа</h1>
+        <p class="subtitle">
+            Проверьте информацию о заказе и введите данные банковской карты для оплаты.
+        </p>
+
+        <div id="orderError" class="status-msg err" style="display:none;"></div>
+
+        <div class="order-summary" id="orderSummary" style="display:none;">
+            <div>
+                <div class="order-summary-label">Номер заказа</div>
+                <div class="order-summary-value">
+                    #<span id="orderIdText">—</span>
+                    <span id="orderStatusBadge" class="badge-pending" style="margin-left:6px;">Ожидает оплаты</span>
+                </div>
+
+                <div style="margin-top:8px;">
+                    <div class="order-summary-label">Дата создания</div>
+                    <div class="order-summary-value" id="orderCreatedAt">—</div>
+                </div>
+
+                <div style="margin-top:8px;">
+                    <div class="order-summary-label">Получение</div>
+                    <div class="order-summary-value" id="orderPickupTime">—</div>
+                </div>
+            </div>
+            <div style="text-align:right; align-self:center;">
+                <div class="order-summary-label">К оплате</div>
+                <div class="order-total-amount">
+                    <span id="orderTotal">—</span> MDL
+                </div>
+                <div class="small-note">Сумма берётся из заказа и не может быть изменена.</div>
+            </div>
+        </div>
+
+        <form id="paymentForm" class="payment-form">
+            <div>
+                <div class="field-label">Имя на карте</div>
+                <input type="text" id="cardHolder" class="field-input" placeholder="Valeria Vornicova" required>
+            </div>
+
+            <div>
+                <div class="field-label">Номер карты</div>
+                <input type="text" id="cardNumber" class="field-input" inputmode="numeric" maxlength="19"
+                       placeholder="1234 5678 9012 3456" required>
+            </div>
+
+            <div class="row-2">
+                <div>
+                    <div class="field-label">Месяц (MM)</div>
+                    <input type="text" id="expiryMonth" class="field-input" inputmode="numeric" maxlength="2"
+                           placeholder="08" required>
+                </div>
+                <div>
+                    <div class="field-label">Год (YY)</div>
+                    <input type="text" id="expiryYear" class="field-input" inputmode="numeric" maxlength="2"
+                           placeholder="26" required>
+                </div>
+            </div>
+
+            <div>
+                <div class="field-label">CVV</div>
+                <input type="password" id="cvv" class="field-input" inputmode="numeric" maxlength="4"
+                       placeholder="123" required>
+            </div>
+
+            <div id="paymentStatus" class="status-msg" style="display:none;"></div>
+
+            <button type="submit" class="btn-primary">Оплатить заказ</button>
+            <button type="button" class="btn-secondary" onclick="window.close()">Отмена и закрыть окно</button>
+
+            <div class="small-note">
+                Мы не сохраняем данные вашей карты. Оплата обрабатывается в защищённом режиме.
+            </div>
+        </form>
+    </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const toastEl = document.getElementById('toast');
+
+    function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.style.display = 'block';
+        setTimeout(() => toastEl.style.display = 'none', 3500);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('orderId');
+
+    const orderErrorEl = document.getElementById('orderError');
+    const orderSummaryEl = document.getElementById('orderSummary');
+    const orderIdTextEl = document.getElementById('orderIdText');
+    const orderStatusBadgeEl = document.getElementById('orderStatusBadge');
+    const orderCreatedAtEl = document.getElementById('orderCreatedAt');
+    const orderPickupTimeEl = document.getElementById('orderPickupTime');
+    const orderTotalEl = document.getElementById('orderTotal');
+
+    async function loadOrder() {
+        if (!orderId) {
+            orderErrorEl.style.display = 'block';
+            orderErrorEl.textContent = 'Не передан идентификатор заказа (orderId). Откройте оплату из личного кабинета.';
+            return;
+        }
+
+        try {
+            const resp = await fetch('/api/orders/' + encodeURIComponent(orderId), {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            if (!resp.ok) {
+                const txt = await resp.text();
+                console.error('Order load error', resp.status, txt);
+                orderErrorEl.style.display = 'block';
+                orderErrorEl.textContent = 'Не удалось загрузить данные заказа. Попробуйте позже.';
+                return;
+            }
+
+            const o = await resp.json();
+            orderSummaryEl.style.display = 'grid';
+            orderIdTextEl.textContent = o.id ?? orderId;
+            orderCreatedAtEl.textContent = o.createdAt ? o.createdAt.replace('T', ' ') : '—';
+            orderPickupTimeEl.textContent = o.pickupTime ? o.pickupTime.replace('T', ' ') : '—';
+            orderTotalEl.textContent = o.totalPrice ?? '—';
+
+            const status = (o.status || '').toUpperCase();
+            if (status === 'PAID' || status === 'DONE') {
+                orderStatusBadgeEl.textContent = 'Оплачен';
+            } else if (status === 'CANCELED') {
+                orderStatusBadgeEl.textContent = 'Отменён';
+            } else {
+                orderStatusBadgeEl.textContent = 'Ожидает оплаты';
+            }
+
+        } catch (e) {
+            console.error('loadOrder error', e);
+            orderErrorEl.style.display = 'block';
+            orderErrorEl.textContent = 'Ошибка при загрузке заказа.';
+        }
+    }
+
+    const paymentFormEl = document.getElementById('paymentForm');
+    const paymentStatusEl = document.getElementById('paymentStatus');
+
+    paymentFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        paymentStatusEl.style.display = 'block';
+        paymentStatusEl.className = 'status-msg';
+        paymentStatusEl.textContent = 'Отправляем данные оплаты...';
+
+        if (!orderId) {
+            paymentStatusEl.className = 'status-msg err';
+            paymentStatusEl.textContent = 'Неизвестен номер заказа.';
+            return;
+        }
+
+        const payload = {
+            cardHolder: document.getElementById('cardHolder').value.trim(),
+            cardNumber: document.getElementById('cardNumber').value.replace(/\s+/g, ''),
+            expiryMonth: document.getElementById('expiryMonth').value.trim(),
+            expiryYear: document.getElementById('expiryYear').value.trim(),
+            cvv: document.getElementById('cvv').value.trim()
+        };
+
+        try {
+            // ⚠️ URL нужно синхронизировать с твоим REST-контроллером оплаты.
+            // Например: POST /api/payments/pay-by-card/{orderId}
+            const resp = await fetch('/api/payments/pay-by-card/' + encodeURIComponent(orderId), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+
+            if (!resp.ok) {
+                const txt = await resp.text();
+                console.error('Payment error', resp.status, txt);
+                paymentStatusEl.className = 'status-msg err';
+                paymentStatusEl.textContent = 'Оплата не прошла. Попробуйте ещё раз или позже.';
+                showToast('Оплата не прошла');
+                return;
+            }
+
+            const data = await resp.json();
+            console.log('Payment success', data);
+
+            paymentStatusEl.className = 'status-msg ok';
+            paymentStatusEl.textContent = 'Оплата прошла успешно! Можете закрыть это окно.';
+            orderStatusBadgeEl.textContent = 'Оплачен';
+            showToast('Оплата прошла успешно');
+
+        } catch (e2) {
+            console.error('Payment fetch error', e2);
+            paymentStatusEl.className = 'status-msg err';
+            paymentStatusEl.textContent = 'Ошибка при отправке данных. Попробуйте позже.';
+            showToast('Ошибка при оплате');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadOrder();
+    });
+</script>
+
+</body>
+</html>

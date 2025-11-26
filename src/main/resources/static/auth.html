@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>CakeFactory · Sign in / Sign up</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --bg-main: #fdeff4;
+            --card: #ffffff;
+            --accent: #f9a8c6;
+            --accent-dark: #f284b5;
+            --text-main: #2a1727;
+            --text-muted: #9b7c90;
+            --shadow-soft: 0 18px 40px rgba(0,0,0,.08);
+            --radius-large: 24px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .navbar {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .navbar-logo {
+            font-family: "Playfair Display", serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+        }
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .navbar-menu a {
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .navbar-menu a::after {
+            content: "";
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 0; height: 2px;
+            background: var(--accent);
+            transition: width 0.2s;
+        }
+        .navbar-menu a:hover::after { width: 100%; }
+        .navbar-menu a.active::after { width: 100%; }
+
+        .navbar-cart {
+            font-size: 0.9rem;
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 18px rgba(0,0,0,.08);
+        }
+        .navbar-bell {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-right: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .navbar-bell-count {
+            min-width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #f97373;
+            color: #fff;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+
+
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 12px 24px 40px;
+        }
+
+        .auth-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: 24px;
+            margin-top: 10px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-soft);
+            padding: 22px 24px 24px;
+        }
+
+        .card h1 {
+            margin: 0 0 6px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.7rem;
+        }
+        .card p {
+            margin: 0 0 18px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.08);
+            font-size: 0.9rem;
+            font-family: inherit;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 10px 22px rgba(249,168,198,0.7);
+        }
+        .btn-primary:disabled {
+            opacity: .5;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .switch-note {
+            font-size: 0.82rem;
+            margin-top: 10px;
+        }
+        .switch-note button {
+            border: none;
+            background: none;
+            color: var(--accent-dark);
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.82rem;
+        }
+
+        .status {
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .status.ok { color: #1b8c4b; }
+        .status.err { color: #c2405a; }
+
+        .highlight-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: #fff5fb;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 900px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+                padding-inline: 16px;
+            }
+            .navbar-menu {
+                flex-wrap: wrap;
+            }
+            .page {
+                padding-inline: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-logo">CAKEFACTORY</div>
+    <div class="navbar-menu">
+        <a href="/">Home</a>
+        <a href="/menu.html">Menu</a>
+        <a href="/cakes.html">Cakes</a>
+        <a href="/desserts.html">Pastries</a>
+        <a href="/auth.html" class="active">Account</a>
+        <a href="/custom-cake.html">Custom cake</a>
+    </div>
+    <div class="navbar-cart">
+    <!-- Колокольчик уведомлений -->
+    <span id="notifBell" class="navbar-bell" onclick="window.location.href='/account.html'" style="display:none;">
+        🔔 <span id="notifCount" class="navbar-bell-count">0</span>
+    </span>
+
+    <a href="/cart.html">Cart (<span id="cartCount">0</span>)</a>
+    &nbsp;·&nbsp;
+    Admin · <a href="/admin.html">open</a>
+</div>
+
+
+</nav>
+
+<div class="page">
+    <div class="auth-layout">
+        <!-- Вход -->
+        <section class="card" id="loginCard">
+            <h1>Войти</h1>
+            <p>Используйте телефон и пароль, чтобы открыть личный кабинет и заказы.</p>
+
+            <form id="loginForm">
+                <label for="loginPhone">Телефон</label>
+                <input type="text" id="loginPhone" placeholder="+373..." required>
+
+                <label for="loginPassword">Пароль</label>
+                <input type="password" id="loginPassword" required>
+
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    Войти
+                </button>
+
+                <div class="status" id="loginStatus"></div>
+            </form>
+
+            <div class="switch-note">
+                Нет аккаунта?
+                <button type="button" onclick="showRegister()">Зарегистрироваться</button>
+            </div>
+        </section>
+
+        <!-- Регистрация -->
+        <section class="card" id="registerCard">
+            <h1>Регистрация</h1>
+            <p>Создайте аккаунт, чтобы оформлять заказы и отслеживать их статус.</p>
+
+            <form id="registerForm">
+                <label for="regName">Имя</label>
+                <input type="text" id="regName" required>
+
+                <label for="regPhone">Телефон</label>
+                <input type="text" id="regPhone" placeholder="+373..." required>
+
+                <label for="regEmail">E-mail</label>
+                <input type="email" id="regEmail" placeholder="you@example.com" required>
+
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" required>
+
+                <button type="submit" class="btn-primary" id="registerBtn">
+                    Создать аккаунт
+                </button>
+
+                <div class="status" id="registerStatus"></div>
+            </form>
+
+            <div class="switch-note">
+                Уже есть аккаунт?
+                <button type="button" onclick="showLogin()">Войти</button>
+            </div>
+
+            <div class="highlight-box">
+                После регистрации вы автоматически попадёте в личный кабинет. Данные профиля
+                сохраняются в локальном хранилище браузера.
+            </div>
+        </section>
+    </div>
+</div>
+<script src="/js/cart.js"></script>
+<script src="/js/notifications.js"></script>
+
+
+<script>
+    const STORAGE_KEY = 'currentCustomer';
+
+    function showLogin() {
+        document.getElementById('loginCard').style.display = 'block';
+        document.getElementById('registerCard').style.display = 'none';
+    }
+    function showRegister() {
+        document.getElementById('loginCard').style.display = 'none';
+        document.getElementById('registerCard').style.display = 'block';
+    }
+
+    showLogin();
+
+    async function handleLogin(ev) {
+        ev.preventDefault();
+        const phone = document.getElementById('loginPhone').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const statusEl = document.getElementById('loginStatus');
+        const btn = document.getElementById('loginBtn');
+
+        statusEl.textContent = '';
+        statusEl.className = 'status';
+        btn.disabled = true;
+
+        try {
+            const resp = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ phone, password })
+            });
+            if (!resp.ok) {
+                throw new Error('Неверный телефон или пароль');
+            }
+            const user = await resp.json();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+            statusEl.textContent = 'Успешный вход. Переход в личный кабинет...';
+            statusEl.className = 'status ok';
+            setTimeout(() => {
+                window.location.href = '/account.html';
+            }, 800);
+        } catch (e) {
+            console.error(e);
+            statusEl.textContent = e.message || 'Ошибка входа';
+            statusEl.className = 'status err';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function handleRegister(ev) {
+        ev.preventDefault();
+        const name = document.getElementById('regName').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const statusEl = document.getElementById('registerStatus');
+        const btn = document.getElementById('registerBtn');
+
+        statusEl.textContent = '';
+        statusEl.className = 'status';
+        btn.disabled = true;
+
+        try {
+            const resp = await fetch('/api/customers', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ name, phone, email, password })
+            });
+            if (!resp.ok) {
+                throw new Error('Не удалось создать аккаунт');
+            }
+            const user = await resp.json();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+            statusEl.textContent = 'Аккаунт создан! Открываем личный кабинет...';
+            statusEl.className = 'status ok';
+            setTimeout(() => {
+                window.location.href = '/account.html';
+            }, 800);
+        } catch (e) {
+            console.error(e);
+            statusEl.textContent = e.message || 'Ошибка регистрации';
+            statusEl.className = 'status err';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    document.getElementById('registerForm').addEventListener('submit', handleRegister);
+</script>
+
+</body>
+</html>
